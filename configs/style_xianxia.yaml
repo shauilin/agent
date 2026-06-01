@@ -1,0 +1,12 @@
+style: xianxia
+image:
+  style_prompt: "ancient chinese fantasy, xianxia, ink painting style, dramatic lighting"
+  negative_prompt: "modern, realistic photo, blurry, western style"
+  steps: 20
+  cfg: 7
+tts:
+  voice: "zh-CN-YunxiNeural"
+  speed: 1.0
+video:
+  fps: 8
+  transition: fade

@@ -1,0 +1,12 @@
+style: yanqing
+image:
+  style_prompt: "romantic chinese drama, soft lighting, warm colors, elegant"
+  negative_prompt: "dark, gloomy, violent, blurry"
+  steps: 20
+  cfg: 6
+tts:
+  voice: "zh-CN-XiaoxiaoNeural"
+  speed: 0.95
+video:
+  fps: 8
+  transition: fade

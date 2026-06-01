@@ -1,0 +1,12 @@
+style: dushi
+image:
+  style_prompt: "modern chinese city, urban lifestyle, cinematic, realistic"
+  negative_prompt: "ancient, fantasy, blurry"
+  steps: 20
+  cfg: 7
+tts:
+  voice: "zh-CN-XiaoxiaoNeural"
+  speed: 1.05
+video:
+  fps: 24
+  transition: cut
