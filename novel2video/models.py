@@ -1,4 +1,5 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
+from typing import Literal
 from pathlib import Path
 
 
@@ -26,18 +27,20 @@ class Shot(BaseModel):
     shot_index: int
     image_prompt_en: str
     narration_zh: str
-    duration_seconds: float = 3.0
+    duration_seconds: float = Field(default=3.0, gt=0)
 
 
 class GeneratedShot(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
     shot: Shot
     image_path: Path
     audio_path: Path
 
 
 class VideoConfig(BaseModel):
-    style: str = "xianxia"
-    format: str = "both"
+    style: Literal["xianxia", "dushi", "yanqing"] = "xianxia"
+    format: Literal["horizontal", "vertical", "both"] = "both"
     fps: int = 8
     tts_voice: str = "zh-CN-YunxiNeural"
     tts_speed: float = 1.0

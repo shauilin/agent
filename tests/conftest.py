@@ -53,4 +53,6 @@ def sample_config():
 
 @pytest.fixture
 def output_dir(tmp_path):
-    return tmp_path / "output"
+    d = tmp_path / "output"
+    d.mkdir()
+    return d
