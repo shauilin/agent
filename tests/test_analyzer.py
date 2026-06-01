@@ -16,7 +16,7 @@ MOCK_LLM_RESPONSE = """{
 
 
 def test_analyze_scene_returns_scene_data(sample_chapter):
-    with patch("novel2video.analyzer.scene_analyzer._call_llm", return_value=MOCK_LLM_RESPONSE):
+    with patch("novel2video.analyzer.scene_analyzer.call_llm", return_value=MOCK_LLM_RESPONSE):
         result = analyze_scene(sample_chapter)
     assert isinstance(result, SceneData)
     assert result.chapter_index == 1
@@ -27,12 +27,12 @@ def test_analyze_scene_returns_scene_data(sample_chapter):
 
 def test_analyze_scene_invalid_json_retries(sample_chapter):
     responses = ["invalid json", "still bad", MOCK_LLM_RESPONSE]
-    with patch("novel2video.analyzer.scene_analyzer._call_llm", side_effect=responses):
+    with patch("novel2video.analyzer.scene_analyzer.call_llm", side_effect=responses):
         result = analyze_scene(sample_chapter)
     assert isinstance(result, SceneData)
 
 
 def test_analyze_scene_all_retries_fail(sample_chapter):
-    with patch("novel2video.analyzer.scene_analyzer._call_llm", return_value="bad json"):
+    with patch("novel2video.analyzer.scene_analyzer.call_llm", return_value="bad json"):
         with pytest.raises(ValueError, match="LLM分析失败"):
             analyze_scene(sample_chapter, max_retries=2)

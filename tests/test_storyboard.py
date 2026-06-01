@@ -19,7 +19,7 @@ MOCK_SHOTS_RESPONSE = """[
 
 
 def test_generate_shots_returns_shot_list(sample_scene_data):
-    with patch("novel2video.storyboard.storyboard_gen._call_llm", return_value=MOCK_SHOTS_RESPONSE):
+    with patch("novel2video.storyboard.storyboard_gen.call_llm", return_value=MOCK_SHOTS_RESPONSE):
         shots = generate_shots(sample_scene_data)
     assert len(shots) == 2
     assert all(isinstance(s, Shot) for s in shots)
@@ -31,13 +31,13 @@ def test_generate_shots_returns_shot_list(sample_scene_data):
 
 
 def test_generate_shots_indices_are_sequential(sample_scene_data):
-    with patch("novel2video.storyboard.storyboard_gen._call_llm", return_value=MOCK_SHOTS_RESPONSE):
+    with patch("novel2video.storyboard.storyboard_gen.call_llm", return_value=MOCK_SHOTS_RESPONSE):
         shots = generate_shots(sample_scene_data)
     for i, shot in enumerate(shots):
         assert shot.shot_index == i
 
 
 def test_generate_shots_invalid_json_raises(sample_scene_data):
-    with patch("novel2video.storyboard.storyboard_gen._call_llm", return_value="not json"):
+    with patch("novel2video.storyboard.storyboard_gen.call_llm", return_value="not json"):
         with pytest.raises(ValueError, match="分镜生成失败"):
             generate_shots(sample_scene_data, max_retries=1)

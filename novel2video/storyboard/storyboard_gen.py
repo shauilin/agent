@@ -1,6 +1,7 @@
 import json
-import os
+import re
 from novel2video.models import SceneData, Shot
+from novel2video.llm_client import call_llm
 
 STORYBOARD_PROMPT = """根据以下场景信息，生成2-4个分镜画面。
 
@@ -19,17 +20,6 @@ STORYBOARD_PROMPT = """根据以下场景信息，生成2-4个分镜画面。
 ]"""
 
 
-def _call_llm(prompt: str) -> str:
-    from openai import OpenAI
-    client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
-    response = client.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0.5,
-    )
-    return response.choices[0].message.content
-
-
 def generate_shots(scene: SceneData, max_retries: int = 3) -> list[Shot]:
     characters_str = ", ".join(f"{c.name}（{c.description}）" for c in scene.characters)
     prompt = STORYBOARD_PROMPT.format(
@@ -39,9 +29,10 @@ def generate_shots(scene: SceneData, max_retries: int = 3) -> list[Shot]:
         characters=characters_str,
     )
     for attempt in range(max_retries):
-        raw = _call_llm(prompt)
+        raw = call_llm(prompt, temperature=0.5)
         try:
-            items = json.loads(raw.strip().strip("```json").strip("```").strip())
+            cleaned = re.sub(r'^```(?:json)?\s*|\s*```$', '', raw.strip())
+            items = json.loads(cleaned)
             return [
                 Shot(
                     chapter_index=scene.chapter_index,

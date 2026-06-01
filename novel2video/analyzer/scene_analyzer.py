@@ -1,6 +1,7 @@
 import json
-import os
+import re
 from novel2video.models import Chapter, SceneData, CharacterMention
+from novel2video.llm_client import call_llm
 
 ANALYZE_PROMPT = """分析以下小说章节，以JSON格式返回场景信息。
 
@@ -18,23 +19,13 @@ ANALYZE_PROMPT = """分析以下小说章节，以JSON格式返回场景信息�
 }}"""
 
 
-def _call_llm(prompt: str) -> str:
-    from openai import OpenAI
-    client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
-    response = client.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0.3,
-    )
-    return response.choices[0].message.content
-
-
 def analyze_scene(chapter: Chapter, max_retries: int = 3) -> SceneData:
     prompt = ANALYZE_PROMPT.format(title=chapter.title, content=chapter.content[:800])
     for attempt in range(max_retries):
-        raw = _call_llm(prompt)
+        raw = call_llm(prompt, temperature=0.3)
         try:
-            data = json.loads(raw.strip().strip("```json").strip("```").strip())
+            cleaned = re.sub(r'^```(?:json)?\s*|\s*```$', '', raw.strip())
+            data = json.loads(cleaned)
             return SceneData(
                 chapter_index=chapter.index,
                 scene_description=data["scene_description"],
